@@ -15,12 +15,12 @@ type InputSelectionState = {
 type SelectionState = RangeSelectionState | InputSelectionState;
 
 type ContextRewriteMessage = {
-  type: 'sentenfix:context-rewrite';
+  type: 'corrector:context-rewrite';
   mode: RewriteMode;
 };
 
 type RewriteResultMessage = {
-  type: 'sentenfix:rewrite-result';
+  type: 'corrector:rewrite-result';
   text: string;
 };
 
@@ -35,7 +35,7 @@ function isContextRewriteMessage(message: unknown): message is ContextRewriteMes
 
   const candidate = message as Partial<ContextRewriteMessage>;
   return (
-    candidate.type === 'sentenfix:context-rewrite' &&
+    candidate.type === 'corrector:context-rewrite' &&
     (candidate.mode === 'fix' || candidate.mode === 'professional' || candidate.mode === 'formal')
   );
 }
@@ -128,13 +128,13 @@ export default defineContentScript({
   allFrames: true,
   matchAboutBlank: true,
   async main(_ctx) {
-    console.log('✓ Sentenfix content script loaded');
+    console.log('✓ Corrector content script loaded');
     
     browser.runtime.onMessage.addListener((message: ContentMessage) => {
       console.log('📨 Content script received message:', message);
       
       if (!isContextRewriteMessage(message)) {
-        if (message.type === 'sentenfix:rewrite-result') {
+        if (message.type === 'corrector:rewrite-result') {
           if (!pendingSelection) {
             console.log('❌ No pending selection to replace');
             return;
@@ -164,7 +164,7 @@ export default defineContentScript({
       console.log('📤 Sending rewrite request to background...');
 
       void browser.runtime.sendMessage({
-        type: 'sentenfix:rewrite-selection',
+        type: 'corrector:rewrite-selection',
         mode: message.mode,
         text: selection.text,
       }).catch((error: unknown) => {

@@ -3,18 +3,18 @@ import { rewriteWithGroq, verifyGroqKey } from '@/utils/openai';
 
 export default defineBackground(() => {
   type RewriteRequest = {
-    type: 'sentenfix:rewrite-selection';
+    type: 'corrector:rewrite-selection';
     mode: 'fix' | 'professional' | 'formal';
     text: string;
   };
 
   type RewriteResultMessage = {
-    type: 'sentenfix:rewrite-result';
+    type: 'corrector:rewrite-result';
     text: string;
   };
 
   type VerifyRequest = {
-    type: 'sentenfix:verify-openai-key';
+    type: 'corrector:verify-openai-key';
   };
 
   type ExtensionRequest = RewriteRequest | VerifyRequest;
@@ -26,22 +26,22 @@ export default defineBackground(() => {
 
     const request = value as Partial<RewriteRequest>;
     return (
-      request.type === 'sentenfix:rewrite-selection' &&
+      request.type === 'corrector:rewrite-selection' &&
       typeof request.text === 'string' &&
       (request.mode === 'fix' || request.mode === 'professional' || request.mode === 'formal')
     );
   };
 
   const isVerifyRequest = (value: unknown): value is VerifyRequest => {
-    return typeof value === 'object' && value !== null && (value as Partial<VerifyRequest>).type === 'sentenfix:verify-openai-key';
+    return typeof value === 'object' && value !== null && (value as Partial<VerifyRequest>).type === 'corrector:verify-openai-key';
   };
 
   type ContextMode = RewriteRequest['mode'];
 
   const contextMenuModes: Record<string, ContextMode> = {
-    'sentenfix-fix': 'fix',
-    'sentenfix-professional': 'professional',
-    'sentenfix-formal': 'formal',
+    'corrector-fix': 'fix',
+    'corrector-professional': 'professional',
+    'corrector-formal': 'formal',
   };
 
   const createContextMenus = async () => {
@@ -52,28 +52,28 @@ export default defineBackground(() => {
     }
 
     browser.contextMenus.create({
-      id: 'sentenfix-root',
-      title: 'Sentenfix',
+      id: 'corrector-root',
+      title: 'Corrector',
       contexts: ['selection'],
     });
 
     browser.contextMenus.create({
-      id: 'sentenfix-fix',
-      parentId: 'sentenfix-root',
+      id: 'corrector-fix',
+      parentId: 'corrector-root',
       title: 'Fix',
       contexts: ['selection'],
     });
 
     browser.contextMenus.create({
-      id: 'sentenfix-professional',
-      parentId: 'sentenfix-root',
+      id: 'corrector-professional',
+      parentId: 'corrector-root',
       title: 'Professional',
       contexts: ['selection'],
     });
 
     browser.contextMenus.create({
-      id: 'sentenfix-formal',
-      parentId: 'sentenfix-root',
+      id: 'corrector-formal',
+      parentId: 'corrector-root',
       title: 'Formal',
       contexts: ['selection'],
     });
@@ -102,7 +102,7 @@ export default defineBackground(() => {
     console.log('📤 Sending message to content script with mode:', mode);
     const sendOptions = typeof info.frameId === 'number' ? { frameId: info.frameId } : undefined;
     void browser.tabs.sendMessage(tab.id, {
-      type: 'sentenfix:context-rewrite',
+      type: 'corrector:context-rewrite',
       mode,
     }, sendOptions);
   });
@@ -124,7 +124,7 @@ export default defineBackground(() => {
         }).then((rewrittenText) => {
           console.log('✓ Groq returned text:', rewrittenText);
           const resultMessage: RewriteResultMessage = {
-            type: 'sentenfix:rewrite-result',
+            type: 'corrector:rewrite-result',
             text: rewrittenText,
           };
 

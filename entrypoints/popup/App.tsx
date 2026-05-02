@@ -25,8 +25,8 @@ function App() {
     });
 
     const onMessage = (message: unknown) => {
-      if (typeof message === 'object' && message !== null && (message as any).type === 'sentenfix:rewrite-result') {
-        const m = message as { type: 'sentenfix:rewrite-result'; text: string };
+      if (typeof message === 'object' && message !== null && (message as any).type === 'corrector:rewrite-result') {
+        const m = message as { type: 'corrector:rewrite-result'; text: string };
         setOutputText(String(m.text));
       }
     };
@@ -65,7 +65,7 @@ function App() {
 
     try {
       const response = await browser.runtime.sendMessage({
-        type: 'sentenfix:rewrite-selection',
+        type: 'corrector:rewrite-selection',
         mode,
         text: trimmedInput,
       });
@@ -73,7 +73,7 @@ function App() {
       // Background returns the rewritten text as the sendMessage response
       if (typeof response === 'string') {
         setOutputText(response);
-      } else if (typeof response === 'object' && response !== null && (response as any).type === 'sentenfix:rewrite-result') {
+      } else if (typeof response === 'object' && response !== null && (response as any).type === 'corrector:rewrite-result') {
         setOutputText(String((response as any).text));
       }
     } catch (error) {

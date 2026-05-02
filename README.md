@@ -1,4 +1,4 @@
-# Sentenfix
+# Corrector
 
 A powerful browser extension that rewrites and corrects your text with AI. Select any text on the web and transform it into different styles using the Groq API.
 
@@ -71,7 +71,7 @@ A powerful browser extension that rewrites and corrects your text with AI. Selec
 1. Clone the repository
    ```bash
    git clone <repository-url>
-   cd Sentenfix
+   cd corrector
    ```
 
 2. Install dependencies
